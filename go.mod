@@ -1,6 +1,6 @@
 module github.com/arnavkulkarni127-stack/URL-shortener-
 
-go 1.27.1
+go 1.26.0
 
 require (
 	github.com/golang-jwt/jwt v3.2.2+incompatible
