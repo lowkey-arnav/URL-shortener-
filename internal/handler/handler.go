@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -12,22 +13,23 @@ import (
 
 	"github.com/arnavkulkarni127-stack/URL-shortener-/internal/auth"
 	"github.com/arnavkulkarni127-stack/URL-shortener-/internal/models"
-	"github.com/arnavkulkarni127-stack/URL-shortener-/internal/store"
 	"github.com/arnavkulkarni127-stack/URL-shortener-/pkg/validation"
-	"github.com/redis/go-redis/v9"
 )
 
-type URLStore struct {
-	// mutex to protect the map from concurrent access (like a lock)
-	Db  *sql.DB
-	rdb *redis.Client
+type Store interface {
+	ShortenRequest(userID int, ogurl string) (string, error)
+	CreateUser(email, passwordHash string) (int, error)
+	GetUserByEmail(email string) (int, string, error)
+	GetUserLinks(userID int, limit int, offset int) ([]models.URLLinks, error)
+	DeleteUserLink(ctx context.Context, userId int, shortCode string) error
+	GET(ctx context.Context, code string) (string, bool)
 }
 type Handler struct {
-	store  *store.URLStore
+	store  Store
 	secret string
 }
 
-func NewHandler(s *store.URLStore, secret string) *Handler {
+func NewHandler(s Store, secret string) *Handler {
 	return &Handler{store: s, secret: secret}
 }
 func (h *Handler) ShortenHandler(w http.ResponseWriter, r *http.Request) {
