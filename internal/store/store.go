@@ -102,12 +102,13 @@ func (store *URLStore) DeleteUserLink(ctx context.Context, userId int, shortCode
 		return err
 	}
 	rows, err := result.RowsAffected()
-	if rows == 0 { // doesnt exist
-		return sql.ErrNoRows
-	}
 	if err != nil { // 	other error
 		return err
 	}
+	if rows == 0 { // doesnt exist
+		return sql.ErrNoRows
+	}
+
 	err = store.rdb.Del(ctx, cacheKey(shortCode)).Err()
 	if err != nil {
 		log.Printf("Failed to delete the link from cache for the %s", shortCode)
