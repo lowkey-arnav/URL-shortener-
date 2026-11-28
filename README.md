@@ -8,6 +8,8 @@ a URL shortener service that converts a long url to a short 6 character url
 - **Auth**: signup and login with JWT; each user manages their own links
 - **Caching**: Redis cache-aside for fast redirects
 
+
+
 ## Architecture
 
 Requests come in through the HTTP handlers, which validate input and call the store. The store decides where data lives: Redis for hot lookups, PostgreSQL as the permanent record.
@@ -15,6 +17,21 @@ Requests come in through the HTTP handlers, which validate input and call the st
 Client → Handler → Store → Redis (cache) → PostgreSQL (database)
 
 When someone opens a short link, the app checks Redis first. If the code isn't there, it reads PostgreSQL, saves the result in Redis for 24 hours, and then redirects the user. The next visit to the same link skips the database.
+
+## Project Layout
+
+- `cmd/url-shortener/`: entry point, wires everything together
+- `internal/handler/`: HTTP handlers and middleware
+- `internal/store/`: database and Redis access
+- `internal/auth/`: password hashing and JWT
+- `internal/models/`: request and response structs
+- `pkg/codegen/`: short code generation
+- `pkg/validation/`: URL validation
+
+## Prerequisites
+
+- **Docker** and **Docker Compose**, to run the app, PostgreSQL, and Redis
+- **Go 1.26** or newer, to run the tests (the version is set in `go.mod`)
 
 ## Quick Start
 
