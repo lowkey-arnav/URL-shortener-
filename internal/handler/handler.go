@@ -74,8 +74,7 @@ func (h *Handler) ShortenHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	response := models.ShortenResponse{
 		ShortCode: generatedCode,
-		ShortURL:  fmt.Sprintf("http://localhost:8080/%s", generatedCode), // create the short URL using the generated code
-	}
+		ShortURL:  fmt.Sprintf("http://localhost:8080/api/v1/redirect/%s", generatedCode)}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(response)
 	statusCode = http.StatusOK
