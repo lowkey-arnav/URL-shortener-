@@ -17,7 +17,10 @@ import (
 )
 
 func main() {
-	secret := "my-super-secret-key"
+	secret := os.Getenv("JWT_SECRET")
+	if secret == "" {
+		log.Fatal("JWT_SECRET is not set")
+	}
 	conStr := os.Getenv("DATABASE_URL")
 	if conStr == "" {
 		log.Fatal("DATABASE_URL is not set")
